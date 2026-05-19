@@ -62,7 +62,8 @@ classifiers = [
 Homepage = "https://github.com/bsgip/assertical"
 
 [project.optional-dependencies]
-all = ["assertical[dev,fastapi,pandas,pydantic,postgres,xml]"]
+all = ["assertical[dev,test,fastapi,pandas,pydantic,postgres,xml]"]
+test = ["pytest-xdist"]
 dev = ["bandit", "ruff", "ty", "coverage"]
 fastapi = ["fastapi[standard]", "asgi_lifespan", "uvicorn"]
 pandas = ["pandas", "pandas_stubs", "numpy"]

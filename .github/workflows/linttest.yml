@@ -18,43 +18,42 @@ jobs:
         
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-      - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/checkout@v6
+      - name: Install uv
+        uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b # v8.1.0
         with:
           python-version: ${{ matrix.pyver }}
-      - name: Install linters
-        run: pip install -e .[all]
-
+      - name: Install Dependencies
+        run: uv sync --all-extras
       - name: Lint (ruff)
-        run: ruff check .
+        run: uv run ruff check .
       - name: Format check
-        run: ruff format --check .
+        run: uv run ruff format --check .
       - name: Typing (ty)
-        run: ty check .
+        run: uv run ty check .
       - name: Security scan (bandit)
-        run: bandit -c pyproject.toml -r src/
+        run: uv run bandit -c pyproject.toml -r src/
 
+  # This will run pytest against the specified version
   pytest:
     runs-on: ubuntu-latest
-    continue-on-error: true
     strategy:
-      fail-fast: false
       matrix:
         pyver: ["3.9", "3.10", "3.11", "3.12", "3.13", "3.14"]
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
-      - name: Setup Python
-        uses: actions/setup-python@v5
+      - name: Install uv
+        uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b # v8.1.0
         with:
           python-version: ${{ matrix.pyver }}
 
       - name: Install Dependencies
-        run: |
-          pip install .[all]
+        run: uv sync --all-extras
 
       - name: Run Pytest
-        run: pytest
+        run: uv run pytest -n auto
+
+      

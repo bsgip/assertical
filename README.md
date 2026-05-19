@@ -283,9 +283,13 @@ Contains a number of simple assertions for a dataframe for ensuring certain colu
 
 ## Installation (for use)
 
+`uv add assertical --all-extras`
+
 `pip install assertical[all]`
 
 ## Installation (for dev)
+
+`uv sync --python 3.13 --all-extras`
 
 `pip install -e .[all]`
 
