@@ -2,7 +2,7 @@ from asyncio import Semaphore, TimeoutError, wait_for
 from dataclasses import dataclass
 from datetime import datetime
 from enum import Enum, auto
-from typing import Any, Optional, Union, cast
+from typing import Any, Mapping, Optional, Sequence, Union, cast
 
 from httpx import Response
 from httpx._types import HeaderTypes, RequestContent
@@ -27,7 +27,8 @@ class LoggedRequest:
 
     method: str
     uri: str
-    headers: Optional[HeaderTypes]
+    headers_dict: dict[str, Union[str, bytes]]  # Simplified (single key) representation of headers
+    headers_all: list[tuple[str, Union[str, bytes]]]  # Every header and value combination
     content: Optional[Any] = None
 
 
@@ -108,7 +109,34 @@ class MockedAsyncClient:
 
         data_to_submit: Any = content if content is not None else (json if json is not None else data)
 
-        self.logged_requests.append(LoggedRequest(method=method.name, uri=url, headers=headers, content=data_to_submit))
+        # Decompose the returned headers into something a bit more digestable
+        headers_dict: dict[str, Union[str, bytes]] = {}
+        headers_all: list[tuple[str, Union[str, bytes]]] = []
+
+        if headers is not None:
+            if isinstance(headers, Mapping):
+                for k, v in headers.items():
+                    if isinstance(k, bytes):
+                        key = k.decode()
+                    else:
+                        key = str(k)
+                    value = cast(Union[str, bytes], v)
+                    headers_dict[key] = value
+                    headers_all.append((key, value))
+            elif isinstance(headers, Sequence):
+                for k, v in headers:
+                    if isinstance(k, bytes):
+                        key = k.decode()
+                    else:
+                        key = str(k)
+                    headers_dict[key] = v
+                    headers_all.append((key, v))
+
+        self.logged_requests.append(
+            LoggedRequest(
+                method=method.name, uri=url, headers_dict=headers_dict, headers_all=headers_all, content=data_to_submit
+            )
+        )
 
         uri_specific_result = self.results_by_uri.get(url, None)
         if uri_specific_result is not None:
