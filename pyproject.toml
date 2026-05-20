@@ -70,6 +70,7 @@ pandas = ["pandas", "pandas_stubs", "numpy"]
 pydantic = ["pydantic"]
 postgres = ["pytest-postgresql", "psycopg", "sqlalchemy>=2.0.0"]
 xml = ["pydantic_xml[lxml]!=2.17.1"]
+build = ["build", "twine"]
 
 [tool.setuptools.package-data]
 "assertical" = ["py.typed"]
